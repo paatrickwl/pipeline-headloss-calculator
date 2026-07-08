@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+
+# PyInstaller build output
+build/
+dist/
+*.spec
+
+# User data / session
+CSV_Output/
+DXF_Input/
+.report_settings.json
+.claude/
+
+# Old splash screen (replaced by R1)
+Splash Screen.mp4
+
+# Misc
+*.log
+Thumbs.db
+.DS_Store

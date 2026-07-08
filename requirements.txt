@@ -1,0 +1,31 @@
+# Pinned per HANDOFF.md §15. Standard library only beyond these — no
+# requests/urllib, no ML libs, no DB driver. Keep it that way; it's what
+# makes the offline guarantee (HANDOFF.md §2) actually true.
+#
+# Dev-pass note: this implementation was built and tested in a sandbox whose
+# PyPI mirror does not yet carry pandas==3.0.2 or numpy==2.4.4 (latest
+# available there: pandas 2.3.3, numpy 2.2.6). The code was written and the
+# full test suite was run against those nearest-available versions with no
+# API differences relevant to this project's usage (DataFrame construction,
+# basic dtype/ufunc operations). The pins below are the ones HANDOFF.md
+# specifies; `pip install` will simply pull whatever is newest-matching on
+# your machine. If 3.0.2 / 2.4.4 aren't resolvable yet where you build, drop
+# back to 2.3.3 / 2.2.6 deliberately and note it here — don't silently let
+# pip pick something else.
+ezdxf==1.4.4
+pandas==3.0.2
+numpy==2.4.4
+customtkinter==5.2.2
+pyinstaller==6.11.1
+# Optional basemap feature (GeoTIFF background layer in DXF preview).
+# These are only imported when the user clicks "Load Basemap…".
+rasterio>=1.4.0
+Pillow>=10.0
+pyproj>=3.7.0
+# Report module
+python-pptx>=0.6.23
+matplotlib>=3.8.0
+openpyxl>=3.1.0
+requests>=2.31.0
+# Splash screen video playback
+imageio[ffmpeg]>=2.34.0

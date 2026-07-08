@@ -1,0 +1,1311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SUMPLEX — Product Requirements Document</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+  :root {
+    --navy:   #1A2B4A;
+    --teal:   #00BDB0;
+    --slate:  #4A7FB5;
+    --panel:  #F5F7FA;
+    --bcg-dark: #003366;
+    --bcg-mid:  #0057A8;
+    --bcg-green:#009A44;
+    --gray1:  #F8F9FA;
+    --gray2:  #E9ECEF;
+    --gray3:  #DEE2E6;
+    --gray5:  #ADB5BD;
+    --gray8:  #343A40;
+    --text:   #1A1A2E;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
+    background: #D0D0D0;
+    color: var(--text);
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  /* ── Slide container ──────────────────────────────────────────── */
+  .slide {
+    width: 297mm;
+    min-height: 210mm;
+    background: white;
+    margin: 12px auto;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.18);
+    page-break-after: always;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── Common header band ───────────────────────────────────────── */
+  .slide-header {
+    background: var(--navy);
+    color: white;
+    padding: 18px 32px 14px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-shrink: 0;
+  }
+  .slide-header h1 { font-size: 22px; font-weight: 700; letter-spacing: -0.3px; }
+  .slide-header h2 { font-size: 16px; font-weight: 600; }
+  .slide-header .sub { font-size: 11px; color: var(--teal); font-weight: 500; margin-top: 3px; }
+  .slide-header .tag {
+    font-size: 10px; font-weight: 600; letter-spacing: 1.2px;
+    color: rgba(255,255,255,0.55); text-transform: uppercase;
+  }
+
+  /* ── Teal accent line below header ───────────────────────────── */
+  .accent-line {
+    height: 3px;
+    background: linear-gradient(90deg, var(--teal) 0%, var(--slate) 60%, transparent 100%);
+    flex-shrink: 0;
+  }
+
+  /* ── Slide body ───────────────────────────────────────────────── */
+  .slide-body {
+    flex: 1;
+    padding: 22px 32px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  /* ── Key message bar ──────────────────────────────────────────── */
+  .key-message {
+    background: var(--panel);
+    border-left: 4px solid var(--teal);
+    padding: 10px 16px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--navy);
+    border-radius: 0 4px 4px 0;
+  }
+
+  /* ── Section label ────────────────────────────────────────────── */
+  .section-label {
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+    color: var(--slate);
+    margin-bottom: 6px;
+    padding-bottom: 4px;
+    border-bottom: 1px solid var(--gray3);
+  }
+
+  /* ── Two/three column layouts ────────────────────────────────── */
+  .cols-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .cols-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+  .cols-1-2 { display: grid; grid-template-columns: 1fr 2fr; gap: 20px; }
+  .cols-2-1 { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; }
+
+  /* ── Bullet list ──────────────────────────────────────────────── */
+  .blist { list-style: none; display: flex; flex-direction: column; gap: 5px; }
+  .blist li { display: flex; align-items: flex-start; gap: 8px; font-size: 12px; color: var(--gray8); }
+  .blist li::before {
+    content: '▸';
+    color: var(--teal);
+    font-size: 10px;
+    margin-top: 2px;
+    flex-shrink: 0;
+  }
+  .blist.check li::before { content: '✓'; color: var(--bcg-green); }
+  .blist.cross li::before { content: '✗'; color: #C0392B; }
+
+  /* ── Table ────────────────────────────────────────────────────── */
+  .bcg-table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+  .bcg-table thead tr { background: var(--navy); color: white; }
+  .bcg-table thead th { padding: 7px 10px; text-align: left; font-weight: 600; font-size: 10.5px; letter-spacing: 0.3px; }
+  .bcg-table tbody tr:nth-child(odd)  { background: white; }
+  .bcg-table tbody tr:nth-child(even) { background: var(--gray1); }
+  .bcg-table tbody td { padding: 6px 10px; border-bottom: 1px solid var(--gray2); vertical-align: top; }
+  .bcg-table .hrow td { background: var(--panel); font-weight: 600; color: var(--navy); font-size: 11px; }
+  .bcg-table .teal { color: var(--teal); font-weight: 600; }
+  .bcg-table .navy { color: var(--navy); font-weight: 600; }
+
+  /* ── Stat box ─────────────────────────────────────────────────── */
+  .stat-box {
+    border: 1px solid var(--gray3);
+    border-radius: 6px;
+    padding: 12px 14px;
+    background: white;
+  }
+  .stat-box .val { font-size: 26px; font-weight: 800; color: var(--navy); line-height: 1; }
+  .stat-box .val.teal { color: var(--teal); }
+  .stat-box .lbl { font-size: 10px; color: var(--gray5); font-weight: 500; margin-top: 4px; text-transform: uppercase; letter-spacing: 0.8px; }
+  .stat-box .desc { font-size: 11px; color: var(--gray8); margin-top: 6px; }
+
+  /* ── Feature card ─────────────────────────────────────────────── */
+  .feat-card {
+    border: 1px solid var(--gray3);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  .feat-card .fc-head {
+    background: var(--navy);
+    color: white;
+    padding: 8px 12px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .feat-card .fc-head .icon {
+    width: 20px; height: 20px;
+    background: var(--teal);
+    border-radius: 4px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px; font-weight: 800;
+  }
+  .feat-card .fc-body { padding: 10px 12px; }
+
+  /* ── Tag / chip ───────────────────────────────────────────────── */
+  .tag-chip {
+    display: inline-block;
+    background: #E6F7F5;
+    color: #0F6E56;
+    border: 1px solid #9FE1CB;
+    border-radius: 4px;
+    padding: 2px 8px;
+    font-size: 10px;
+    font-weight: 600;
+    margin: 2px;
+  }
+  .tag-chip.navy { background: var(--panel); color: var(--navy); border-color: var(--slate); }
+  .tag-chip.red  { background: #FEE; color: #C0392B; border-color: #F5B7B1; }
+
+  /* ── Timeline / roadmap ───────────────────────────────────────── */
+  .roadmap { display: flex; gap: 0; }
+  .rm-phase {
+    flex: 1;
+    border-top: 4px solid var(--gray3);
+    padding: 10px 12px;
+    position: relative;
+  }
+  .rm-phase:first-child { border-top-color: var(--teal); }
+  .rm-phase:nth-child(2) { border-top-color: var(--slate); }
+  .rm-phase:nth-child(3) { border-top-color: var(--navy); }
+  .rm-phase:nth-child(4) { border-top-color: var(--bcg-green); }
+  .rm-phase .ph-label { font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--gray5); }
+  .rm-phase .ph-title { font-size: 12px; font-weight: 700; color: var(--navy); margin: 3px 0 6px; }
+
+  /* ── Design swatch ────────────────────────────────────────────── */
+  .swatch { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+  .swatch .dot { width: 28px; height: 28px; border-radius: 4px; flex-shrink: 0; border: 1px solid rgba(0,0,0,0.08); }
+  .swatch .sn { font-size: 11px; font-weight: 600; color: var(--gray8); }
+  .swatch .sh { font-size: 10px; color: var(--gray5); font-family: monospace; }
+
+  /* ── Architecture box ─────────────────────────────────────────── */
+  .arch-box {
+    border: 2px solid var(--gray3);
+    border-radius: 8px;
+    padding: 12px 14px;
+    text-align: center;
+    position: relative;
+  }
+  .arch-box.highlight { border-color: var(--teal); background: #E6F7F5; }
+  .arch-box .ab-label { font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--gray5); }
+  .arch-box .ab-title { font-size: 13px; font-weight: 700; color: var(--navy); margin: 4px 0 6px; }
+  .arch-box .ab-stack { font-size: 10px; color: var(--slate); }
+  .arch-arrow { display: flex; align-items: center; justify-content: center; font-size: 20px; color: var(--gray3); }
+
+  /* ── Footer ───────────────────────────────────────────────────── */
+  .slide-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 32px 8px;
+    border-top: 1px solid var(--gray2);
+    flex-shrink: 0;
+  }
+  .slide-footer span { font-size: 9px; color: var(--gray5); font-weight: 500; }
+  .slide-footer .pg { font-size: 9px; color: var(--navy); font-weight: 700; }
+
+  /* ── COVER slide special ──────────────────────────────────────── */
+  .slide.cover {
+    background: var(--navy);
+    min-height: 210mm;
+    justify-content: center;
+  }
+  .cover-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 40px 56px;
+  }
+  .cover-eyebrow {
+    font-size: 10px; font-weight: 700; letter-spacing: 2px;
+    text-transform: uppercase; color: var(--teal); margin-bottom: 16px;
+  }
+  .cover-title {
+    font-size: 48px; font-weight: 800; color: white;
+    line-height: 1.05; letter-spacing: -1px; margin-bottom: 8px;
+  }
+  .cover-title span { color: var(--teal); }
+  .cover-subtitle {
+    font-size: 18px; font-weight: 300; color: rgba(255,255,255,0.7);
+    margin-bottom: 40px;
+  }
+  .cover-divider { width: 60px; height: 3px; background: var(--teal); margin-bottom: 28px; }
+  .cover-meta { display: flex; gap: 40px; }
+  .cover-meta-item .cm-label { font-size: 9px; letter-spacing: 1.2px; text-transform: uppercase; color: rgba(255,255,255,0.4); margin-bottom: 4px; }
+  .cover-meta-item .cm-val { font-size: 13px; font-weight: 600; color: white; }
+  .cover-bg-shape {
+    position: absolute; right: 0; top: 0; bottom: 0;
+    width: 35%; background: rgba(0,189,176,0.06);
+    clip-path: polygon(20% 0, 100% 0, 100% 100%, 0 100%);
+  }
+  .cover-teal-box {
+    position: absolute; right: 40px; bottom: 40px;
+    width: 80px; height: 80px;
+    background: var(--teal);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 36px; font-weight: 900; color: var(--navy);
+  }
+  .cover-footer {
+    padding: 14px 56px;
+    border-top: 1px solid rgba(255,255,255,0.08);
+    display: flex; justify-content: space-between; align-items: center;
+    flex-shrink: 0;
+  }
+  .cover-footer span { font-size: 10px; color: rgba(255,255,255,0.35); font-weight: 500; }
+
+  /* ── Agenda slide ─────────────────────────────────────────────── */
+  .agenda-item {
+    display: flex; align-items: center; gap: 14px;
+    padding: 8px 12px;
+    border-radius: 6px;
+    transition: background 0.2s;
+  }
+  .agenda-item:nth-child(odd) { background: var(--gray1); }
+  .agenda-num {
+    width: 28px; height: 28px;
+    background: var(--navy); color: white;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700; flex-shrink: 0;
+  }
+  .agenda-title { font-size: 13px; font-weight: 600; color: var(--navy); }
+  .agenda-desc  { font-size: 11px; color: var(--gray5); }
+
+  /* ── Print ────────────────────────────────────────────────────── */
+  @media print {
+    body { background: white; }
+    .slide {
+      margin: 0;
+      box-shadow: none;
+      page-break-after: always;
+      width: 100%;
+    }
+  }
+
+  small { font-size: 10px; color: var(--gray5); }
+  strong { font-weight: 700; }
+  .teal-text { color: var(--teal); font-weight: 600; }
+  .navy-text { color: var(--navy); font-weight: 600; }
+  .mt4 { margin-top: 4px; }
+  .mt8 { margin-top: 8px; }
+  .gap8 { gap: 8px !important; }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<!-- SLIDE 1 — COVER                                                -->
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<div class="slide cover">
+  <div class="cover-bg-shape"></div>
+  <div class="cover-teal-box">S</div>
+  <div class="cover-body">
+    <div class="cover-eyebrow">Product Requirements Document · Confidential</div>
+    <div class="cover-title"><span>SUMPLEX</span></div>
+    <div class="cover-subtitle">Multi-Sump Hydraulic Dewatering Simulation Platform</div>
+    <div class="cover-divider"></div>
+    <div class="cover-meta">
+      <div class="cover-meta-item">
+        <div class="cm-label">Document Version</div>
+        <div class="cm-val">v1.0 — July 2026</div>
+      </div>
+      <div class="cover-meta-item">
+        <div class="cm-label">Current Format</div>
+        <div class="cm-val">Desktop App (Python / CustomTkinter)</div>
+      </div>
+      <div class="cover-meta-item">
+        <div class="cm-label">Future Direction</div>
+        <div class="cm-val">Web App (FastAPI + HTML/JS)</div>
+      </div>
+      <div class="cover-meta-item">
+        <div class="cm-label">Domain</div>
+        <div class="cm-val">Mining Dewatering Operations</div>
+      </div>
+    </div>
+  </div>
+  <div class="cover-footer">
+    <span>SUMPLEX · Internal Use Only</span>
+    <span>Prepared July 2026</span>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<!-- SLIDE 2 — AGENDA                                               -->
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<div class="slide">
+  <div class="slide-header">
+    <div>
+      <div class="tag">Agenda</div>
+      <h2>Document Structure</h2>
+    </div>
+    <div class="tag">SUMPLEX PRD · 2026</div>
+  </div>
+  <div class="accent-line"></div>
+  <div class="slide-body">
+    <div class="key-message">This document specifies the full product scope of SUMPLEX — from current desktop capability to future web-based deployment.</div>
+    <div style="display:flex;flex-direction:column;gap:6px;margin-top:4px;">
+      <div class="agenda-item">
+        <div class="agenda-num">1</div>
+        <div><div class="agenda-title">Executive Summary & Problem Statement</div><div class="agenda-desc">Why SUMPLEX exists and what problem it solves</div></div>
+      </div>
+      <div class="agenda-item">
+        <div class="agenda-num">2</div>
+        <div><div class="agenda-title">Product Vision & Users</div><div class="agenda-desc">Target users, use cases, and product principles</div></div>
+      </div>
+      <div class="agenda-item">
+        <div class="agenda-num">3</div>
+        <div><div class="agenda-title">Tab 1 — Head Loss Calculator</div><div class="agenda-desc">DXF pipeline input, Darcy-Weisbach calculation, CSV export</div></div>
+      </div>
+      <div class="agenda-item">
+        <div class="agenda-num">4</div>
+        <div><div class="agenda-title">Tab 2 — Pump Simulation</div><div class="agenda-desc">Sump data, pump scheduling, weather scenarios, forecast simulation</div></div>
+      </div>
+      <div class="agenda-item">
+        <div class="agenda-num">5</div>
+        <div><div class="agenda-title">Tab 3 — Report Generator</div><div class="agenda-desc">BCG-style PPTX dewatering report with actuals vs plan charts</div></div>
+      </div>
+      <div class="agenda-item">
+        <div class="agenda-num">6</div>
+        <div><div class="agenda-title">Design System</div><div class="agenda-desc">SUMPLEX color palette, typography, component library</div></div>
+      </div>
+      <div class="agenda-item">
+        <div class="agenda-num">7</div>
+        <div><div class="agenda-title">Web Architecture & Roadmap</div><div class="agenda-desc">FastAPI + HTML/JS migration path and feature phasing</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-footer">
+    <span>SUMPLEX · Product Requirements Document</span>
+    <span class="pg">2</span>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<!-- SLIDE 3 — EXECUTIVE SUMMARY                                    -->
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<div class="slide">
+  <div class="slide-header">
+    <div>
+      <div class="tag">Section 1</div>
+      <h2>Executive Summary</h2>
+    </div>
+    <div class="tag">SUMPLEX PRD · 2026</div>
+  </div>
+  <div class="accent-line"></div>
+  <div class="slide-body">
+    <div class="key-message">SUMPLEX replaces manual Excel-based dewatering planning with an integrated simulation platform — cutting scenario preparation time from days to minutes.</div>
+    <div class="cols-3">
+      <div>
+        <div class="section-label">The Problem</div>
+        <ul class="blist">
+          <li>Dewatering plans built in fragmented Excel sheets, prone to formula errors</li>
+          <li>No unified tool connecting head loss, pump scheduling, and weather scenarios</li>
+          <li>Weekly reports require manual chart rebuilding from raw monitoring data</li>
+          <li>No "what-if" scenario capability for rain variability</li>
+          <li>Pump population unknown without manual schedule cross-referencing</li>
+        </ul>
+      </div>
+      <div>
+        <div class="section-label">The Solution</div>
+        <ul class="blist check">
+          <li>Single desktop app — 3 integrated tabs covering the full dewatering workflow</li>
+          <li>DXF-based head loss calculation with Darcy-Weisbach friction model</li>
+          <li>Multi-sump, multi-scenario pump simulation with kandas prediction</li>
+          <li>Automated BCG-style PowerPoint report generation from xlsx monitoring data</li>
+          <li>Schedule-aware autocomplete for pump assignment</li>
+        </ul>
+      </div>
+      <div>
+        <div class="section-label">Key Metrics</div>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <div class="stat-box">
+            <div class="val teal">3</div>
+            <div class="lbl">Integrated Modules</div>
+            <div class="desc">Head Loss · Simulation · Report</div>
+          </div>
+          <div class="stat-box">
+            <div class="val">4</div>
+            <div class="lbl">Weather Scenarios</div>
+            <div class="desc">SPO R1 · AccuWeather · BMKG · Kering</div>
+          </div>
+          <div class="stat-box">
+            <div class="val teal">∞</div>
+            <div class="lbl">Sumps & Pumps</div>
+            <div class="desc">No hard limit on sump or pump count</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-footer">
+    <span>SUMPLEX · Product Requirements Document</span>
+    <span class="pg">3</span>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<!-- SLIDE 4 — PROBLEM STATEMENT                                    -->
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<div class="slide">
+  <div class="slide-header">
+    <div>
+      <div class="tag">Section 1</div>
+      <h2>Problem Statement — Dewatering Operations Context</h2>
+    </div>
+    <div class="tag">SUMPLEX PRD · 2026</div>
+  </div>
+  <div class="accent-line"></div>
+  <div class="slide-body">
+    <div class="cols-2">
+      <div>
+        <div class="section-label">Operational Context</div>
+        <ul class="blist" style="margin-bottom:14px;">
+          <li>Open-pit coal mines operate multiple sumps simultaneously, each with different catchment areas, elevations, and pump configurations</li>
+          <li>Water inflow depends on rainfall intensity, catchment area, and surface runoff coefficients — all variable by weather scenario</li>
+          <li>Pump kandas (dry-out) prediction is critical: running pumps in a dry sump causes mechanical failure</li>
+          <li>Sump mud accumulation (≈5% of water volume assumed) must be tracked separately from water volume</li>
+          <li>Dewatering plans must be submitted weekly to mine management with actuals vs. plan comparison</li>
+        </ul>
+        <div class="section-label">Current Workflow Pain Points</div>
+        <table class="bcg-table">
+          <thead><tr><th>Pain Point</th><th>Impact</th></tr></thead>
+          <tbody>
+            <tr><td>Manual Excel scenario building</td><td>2–3 days per planning cycle</td></tr>
+            <tr><td>No DXF head loss integration</td><td>Pipe sizing done ad hoc</td></tr>
+            <tr><td>Chart rebuilding for reports</td><td>4–6 hours per weekly report</td></tr>
+            <tr><td>No schedule-linked pump lookup</td><td>Errors in pump hour allocation</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div>
+        <div class="section-label">Key Hydraulic Relationships</div>
+        <div class="feat-card" style="margin-bottom:10px;">
+          <div class="fc-head"><div class="icon">Q</div>Water Inflow Formula</div>
+          <div class="fc-body">
+            <ul class="blist">
+              <li><strong>Rain (m³)</strong> = Rainfall (mm) × Catchment (Ha) × 10</li>
+              <li><strong>Mud</strong> = 5% of Water inflow (assumption)</li>
+              <li><strong>Net volume</strong> = Remain Vol − Pump Outflow</li>
+              <li><strong>Daily elevation</strong> = f(volume, sump polynomial)</li>
+            </ul>
+          </div>
+        </div>
+        <div class="feat-card">
+          <div class="fc-head"><div class="icon">H</div>Head Loss — Darcy-Weisbach</div>
+          <div class="fc-body">
+            <ul class="blist">
+              <li><strong>h_f</strong> = f × (L/D) × (V²/2g) — friction loss</li>
+              <li><strong>h_m</strong> = K90 × (V²/2g) — minor loss (elbow)</li>
+              <li>Colebrook-White equation for friction factor <em>f</em></li>
+              <li>Inputs: Q, D, roughness ε, pipe length from DXF geometry</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-footer">
+    <span>SUMPLEX · Product Requirements Document</span>
+    <span class="pg">4</span>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<!-- SLIDE 5 — PRODUCT VISION & USERS                              -->
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<div class="slide">
+  <div class="slide-header">
+    <div>
+      <div class="tag">Section 2</div>
+      <h2>Product Vision & Target Users</h2>
+    </div>
+    <div class="tag">SUMPLEX PRD · 2026</div>
+  </div>
+  <div class="accent-line"></div>
+  <div class="slide-body">
+    <div class="key-message">"Give every dewatering engineer a simulation tool as powerful as a team of analysts — in a single click."</div>
+    <div class="cols-3" style="margin-top:4px;">
+      <div>
+        <div class="section-label">Primary User</div>
+        <div class="feat-card">
+          <div class="fc-head"><div class="icon">E</div>Dewatering Engineer</div>
+          <div class="fc-body">
+            <ul class="blist">
+              <li>Plans weekly dewatering strategy across multiple sumps</li>
+              <li>Assigns pumps from maintenance schedule to specific sumps</li>
+              <li>Runs what-if weather scenarios (dry vs. heavy rain)</li>
+              <li>Generates management report every week</li>
+              <li>Monitors kandas air and kandas lumpur dates</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="section-label">Secondary User</div>
+        <div class="feat-card">
+          <div class="fc-head"><div class="icon">M</div>Mine Planning Manager</div>
+          <div class="fc-body">
+            <ul class="blist">
+              <li>Reviews weekly dewatering report (PPTX)</li>
+              <li>Compares actuals vs. plan elevation</li>
+              <li>Decides pump reallocation between sumps</li>
+              <li>Approves dewatering plan for next period</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="section-label">Product Principles</div>
+        <ul class="blist" style="gap:8px;">
+          <li><strong>Zero learning curve</strong> — engineers familiar with Excel can use SUMPLEX without training</li>
+          <li><strong>Data-in, insight-out</strong> — import xlsx/DXF, get simulation results in one click</li>
+          <li><strong>Session-based</strong> — each planning cycle starts fresh; no login or cloud sync required (desktop)</li>
+          <li><strong>Light mode enforced</strong> — for readability on mine-site monitors</li>
+          <li><strong>Export everything</strong> — all results exportable to XLSX or PPTX</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="slide-footer">
+    <span>SUMPLEX · Product Requirements Document</span>
+    <span class="pg">5</span>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<!-- SLIDE 6 — TAB 1: HEAD LOSS CALCULATOR                         -->
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<div class="slide">
+  <div class="slide-header">
+    <div>
+      <div class="tag">Section 3 — Tab 1</div>
+      <h2>Head Loss Calculator</h2>
+      <div class="sub">DXF pipeline geometry → Darcy-Weisbach friction loss → segment-by-segment results</div>
+    </div>
+    <div class="tag">SUMPLEX PRD · 2026</div>
+  </div>
+  <div class="accent-line"></div>
+  <div class="slide-body">
+    <div class="cols-2">
+      <div>
+        <div class="section-label">Inputs</div>
+        <table class="bcg-table" style="margin-bottom:10px;">
+          <thead><tr><th>Input Field</th><th>Options / Default</th><th>Notes</th></tr></thead>
+          <tbody>
+            <tr><td>DXF File</td><td>File browser</td><td>Extracts LWPOLYLINE / LINE segments with length & label</td></tr>
+            <tr><td>Pipeline selector</td><td>Dropdown</td><td>Populated from DXF layer names</td></tr>
+            <tr><td>Unit system</td><td>Metric / Imperial</td><td>Toggles all unit labels</td></tr>
+            <tr><td>Flow Q</td><td>L/s · m³/s · m³/h</td><td>Free-text numeric entry</td></tr>
+            <tr><td>Diameter D</td><td>mm · m · in</td><td>Free-text numeric entry</td></tr>
+            <tr><td>Roughness ε</td><td>mm (default 0.007)</td><td>Steel pipe default</td></tr>
+            <tr><td>DXF units</td><td>m · cm · mm · ft</td><td>Scale factor for segment lengths</td></tr>
+            <tr><td>K90 (elbow)</td><td>Default 0.30</td><td>Minor loss coefficient</td></tr>
+            <tr><td>Head out unit</td><td>m · ft · kPa · bar</td><td>Output unit only</td></tr>
+          </tbody>
+        </table>
+        <div class="section-label">Actions</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <span class="tag-chip navy">Calculate</span>
+          <span class="tag-chip navy">Export CSV</span>
+          <span class="tag-chip navy">Load DXF</span>
+          <span class="tag-chip navy">Load Basemap (GeoTIFF)</span>
+          <span class="tag-chip navy">Fit View</span>
+          <span class="tag-chip navy">Zoom + / −</span>
+        </div>
+      </div>
+      <div>
+        <div class="section-label">Outputs</div>
+        <ul class="blist" style="margin-bottom:10px;">
+          <li><strong>Segment table</strong> — pipe label, length, velocity, Reynolds number, friction factor, friction head loss, minor head loss, total head loss (per segment and cumulative)</li>
+          <li><strong>Summary row</strong> — total pipeline length, total head loss, average velocity</li>
+          <li><strong>DXF preview pane</strong> — plan view (X,Y) of pipeline geometry with optional GeoTIFF basemap overlay</li>
+          <li><strong>CSV export</strong> — all segment data in standard format</li>
+        </ul>
+        <div class="section-label">Calculation Method</div>
+        <div class="feat-card">
+          <div class="fc-head"><div class="icon">f</div>Darcy-Weisbach + Colebrook-White</div>
+          <div class="fc-body">
+            <ul class="blist">
+              <li>Friction factor <em>f</em> solved iteratively via Colebrook-White equation</li>
+              <li>Friction loss: h_f = f·(L/D)·(V²/2g) per segment</li>
+              <li>Minor loss: h_m = K90·(V²/2g) at each elbow/fitting</li>
+              <li>Reynolds number Re = V·D/ν (kinematic viscosity at 20°C)</li>
+              <li>Flow regime auto-detected: laminar / transitional / turbulent</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-footer">
+    <span>SUMPLEX · Product Requirements Document</span>
+    <span class="pg">6</span>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<!-- SLIDE 7 — TAB 2: PUMP SIMULATION (LEFT PANEL)                 -->
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<div class="slide">
+  <div class="slide-header">
+    <div>
+      <div class="tag">Section 4 — Tab 2</div>
+      <h2>Pump Simulation — Left Panel (Data Input)</h2>
+      <div class="sub">Sump data · pump assignment · weather scenarios</div>
+    </div>
+    <div class="tag">SUMPLEX PRD · 2026</div>
+  </div>
+  <div class="accent-line"></div>
+  <div class="slide-body">
+    <div class="cols-3">
+      <!-- Card 1 -->
+      <div>
+        <div class="feat-card">
+          <div class="fc-head"><div class="icon">S</div>Card 1 — Sump Data</div>
+          <div class="fc-body">
+            <ul class="blist" style="margin-bottom:8px;">
+              <li><strong>Treeview table</strong>: Name · Catchment (Ha) · Top Mud (m) · Bottom Mud (m) · Final Elv (m)</li>
+              <li><strong>Import xlsx</strong> — bulk import sump polynomial coefficients</li>
+              <li><strong>Add / Edit / Delete</strong> sump via modal dialog</li>
+              <li>Sump polynomial defines elevation as function of volume</li>
+            </ul>
+            <div class="section-label" style="margin-top:8px;">Initial Elevation Section</div>
+            <ul class="blist">
+              <li>2-column grid — one entry per sump</li>
+              <li>User inputs starting elevation (mdpl) for simulation</li>
+              <li>Dynamically rebuilt when sumps change</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <!-- Card 2 -->
+      <div>
+        <div class="feat-card">
+          <div class="fc-head"><div class="icon">P</div>Card 2 — Pumps by Sump</div>
+          <div class="fc-body">
+            <ul class="blist" style="margin-bottom:8px;">
+              <li><strong>Schedule import</strong> — load maintenance .xlsx to extract pump IDs automatically</li>
+              <li><strong>Chip UI</strong> — each assigned pump appears as a teal chip per sump block</li>
+              <li><strong>Autocomplete entry</strong> — typing pump ID filters against schedule; selecting opens specs dialog with ID pre-filled</li>
+              <li>Fallback: if no schedule loaded, user types pump ID manually</li>
+            </ul>
+            <div class="section-label" style="margin-top:8px;">Pump Specs Dialog Fields</div>
+            <ul class="blist">
+              <li>Pump ID (pre-filled from autocomplete)</li>
+              <li>Plan hours/day · Plan debit (m³/h)</li>
+              <li>Assigned sump (pre-filled)</li>
+              <li>Pump type: Water / Slurry</li>
+              <li>Transfer pump toggle + target sump</li>
+              <li>Active start / end date (optional)</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <!-- Card 3 -->
+      <div>
+        <div class="feat-card">
+          <div class="fc-head"><div class="icon">W</div>Card 3 — Weather Scenarios</div>
+          <div class="fc-body">
+            <ul class="blist" style="margin-bottom:8px;">
+              <li><strong>4 scenario tabs</strong>: SPO R1 · AccuWeather · BMKG · Kering</li>
+              <li>Each scenario: date, rain hours, intensity (mm) table</li>
+              <li><strong>Import CSV/Excel</strong> or <strong>Add row</strong> manually</li>
+              <li>Kering (dry) scenario: zero rainfall for kandas baseline</li>
+              <li>Scenarios run in parallel during simulation</li>
+            </ul>
+            <div class="section-label" style="margin-top:8px;">Data Columns</div>
+            <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:4px;">
+              <span class="tag-chip">Date</span>
+              <span class="tag-chip">Rain Hours</span>
+              <span class="tag-chip">Intensity (mm)</span>
+            </div>
+            <div class="section-label" style="margin-top:8px;">Derived</div>
+            <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:4px;">
+              <span class="tag-chip navy">Rainfall (mm) = hrs × intensity</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-footer">
+    <span>SUMPLEX · Product Requirements Document</span>
+    <span class="pg">7</span>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<!-- SLIDE 8 — TAB 2: PUMP SIMULATION (RIGHT PANEL)                -->
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<div class="slide">
+  <div class="slide-header">
+    <div>
+      <div class="tag">Section 4 — Tab 2</div>
+      <h2>Pump Simulation — Right Panel (Results)</h2>
+      <div class="sub">Run simulation · Summary forecast canvas · Detail dewatering table</div>
+    </div>
+    <div class="tag">SUMPLEX PRD · 2026</div>
+  </div>
+  <div class="accent-line"></div>
+  <div class="slide-body">
+    <div class="cols-1-2">
+      <div>
+        <div class="section-label">Control Bar</div>
+        <ul class="blist" style="margin-bottom:10px;">
+          <li><strong>Simulation period</strong> — start date + end date (calendar picker or auto from weather)</li>
+          <li><strong>Run Simulation</strong> button — executes all scenarios for all sumps</li>
+          <li><strong>Export ↓</strong> — exports summary as XLSX</li>
+          <li><strong>Last run timestamp</strong> — teal indicator showing HH:MM</li>
+        </ul>
+        <div class="section-label">Detail View Controls</div>
+        <ul class="blist" style="margin-bottom:10px;">
+          <li><strong>Sump selector</strong> — choose sump for detail table</li>
+          <li><strong>Scenario selector</strong> — choose weather scenario</li>
+          <li><strong>Period</strong> — start/end date range filter</li>
+          <li><strong>Apply</strong> — renders detail table</li>
+          <li><strong>Export XLSX</strong> — exports detail table</li>
+          <li><strong>Capture</strong> — copies table as image to clipboard</li>
+        </ul>
+        <div class="section-label">Detail Table Sections</div>
+        <div style="display:flex;flex-direction:column;gap:4px;">
+          <div><span class="tag-chip navy">Inflow</span> Rainfall · Rain hrs · Catchment</div>
+          <div><span class="tag-chip navy">In Flow</span> Water m³ · Mud m³ · Total</div>
+          <div><span class="tag-chip navy">Pompa</span> Per-pump EWH · Debit rows</div>
+          <div><span class="tag-chip navy">Outflow</span> Water · Mud · Total · Ratio</div>
+          <div><span class="tag-chip navy">Remain Volume</span> Water · Mud · Total</div>
+          <div><span class="tag-chip navy">Elevation</span> Daily plan · Target final</div>
+        </div>
+      </div>
+      <div>
+        <div class="section-label">Summary Forecast Canvas — Column Structure</div>
+        <table class="bcg-table">
+          <thead>
+            <tr>
+              <th>Group</th><th>Sub-group</th><th>Column</th><th>Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="hrow"><td colspan="4">AKTUAL</td></tr>
+            <tr><td rowspan="4">Elv</td><td>—</td><td>Act</td><td>Actual elevation (mdpl)</td></tr>
+            <tr><td>—</td><td>Top Mud</td><td>Top of mud layer (m)</td></tr>
+            <tr><td>—</td><td>Bottom Mud</td><td>Bottom of mud layer (m)</td></tr>
+            <tr><td>—</td><td>Final</td><td>Final target elevation (m)</td></tr>
+            <tr><td rowspan="2">Volume</td><td>Pumping</td><td>Water (m³)</td><td>Total water volume to pump</td></tr>
+            <tr><td>—</td><td>Mud (m³)</td><td>Total mud volume</td></tr>
+            <tr class="hrow"><td colspan="4">FORECAST (per scenario — SPO R1, AccuWeather, BMKG, Kering)</td></tr>
+            <tr><td rowspan="2">Each scenario</td><td>—</td><td>Kandas Air</td><td>Predicted dry-out date (water)</td></tr>
+            <tr><td>—</td><td>Kandas Lumpur</td><td>Predicted dry-out date (mud)</td></tr>
+          </tbody>
+        </table>
+        <div class="mt8">
+          <div class="section-label">Simulation Engine Logic</div>
+          <ul class="blist">
+            <li>Daily loop: compute inflow → subtract pump outflow → update volume → compute elevation via polynomial inverse</li>
+            <li>Kandas Air = first day remaining water volume ≤ 0</li>
+            <li>Kandas Lumpur = first day remaining mud volume ≤ 0</li>
+            <li>Transfer pumps move volume from source sump to target sump</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-footer">
+    <span>SUMPLEX · Product Requirements Document</span>
+    <span class="pg">8</span>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<!-- SLIDE 9 — TAB 3: REPORT GENERATOR                             -->
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<div class="slide">
+  <div class="slide-header">
+    <div>
+      <div class="tag">Section 5 — Tab 3</div>
+      <h2>Report Generator</h2>
+      <div class="sub">Actuals from xlsx → BCG-style PPTX dewatering report with rain + elevation + EWH charts</div>
+    </div>
+    <div class="tag">SUMPLEX PRD · 2026</div>
+  </div>
+  <div class="accent-line"></div>
+  <div class="slide-body">
+    <div class="cols-2">
+      <div>
+        <div class="section-label">Data Inputs Required</div>
+        <table class="bcg-table" style="margin-bottom:10px;">
+          <thead><tr><th>Input</th><th>Format</th><th>Content</th></tr></thead>
+          <tbody>
+            <tr><td>Monitoring xlsx</td><td>.xlsx / .xlsm</td><td>Pump debit actuals by date (columnar by pump)</td></tr>
+            <tr><td>Debit xlsx</td><td>.xlsx / .xlsm</td><td>Database Debit tab — pump flow records</td></tr>
+            <tr><td>Rain & Elevation xlsx</td><td>.xlsx / .xlsm</td><td>Daily rain (mm) and sump elevation actuals</td></tr>
+            <tr><td>Pump Simulation sync</td><td>Internal</td><td>Plan data from Tab 2 (sumps, pumps, scenarios)</td></tr>
+          </tbody>
+        </table>
+        <div class="section-label">Workflow Steps</div>
+        <ol style="padding-left:16px;font-size:12px;display:flex;flex-direction:column;gap:5px;color:#343A40;">
+          <li>Sync sump + pump configuration from Tab 2</li>
+          <li>Browse and load all three xlsx data files</li>
+          <li>Select report date range (start → end)</li>
+          <li>Assign pumps to sumps in sump-pump panel</li>
+          <li>Click <strong>Fetch &amp; Process</strong> — parses all xlsx, aligns dates</li>
+          <li>Preview chart for any sump in the preview panel</li>
+          <li>Click <strong>Generate Report</strong> → save .pptx</li>
+        </ol>
+      </div>
+      <div>
+        <div class="section-label">PPTX Report Contents</div>
+        <ul class="blist" style="margin-bottom:10px;">
+          <li><strong>Per-sump slide</strong>: Grouped bar chart (plan vs actual rain) + dual-axis elevation lines (plan in red, actual in yellow)</li>
+          <li><strong>Per-pump slide</strong>: Grouped bar chart (plan vs actual debit m³/h) + dual-axis EWH lines (plan dashed navy, actual amber)</li>
+          <li>Amber column highlight on pump chart for days where actual EWH &lt; plan EWH</li>
+          <li>"STB Kandas" watermark on pump charts where pump ran dry</li>
+          <li>What-if elevation overlay (dashed teal line) on sump chart when scenario data present</li>
+        </ul>
+        <div class="section-label">Chart Style Specification</div>
+        <table class="bcg-table">
+          <thead><tr><th>Element</th><th>Style</th></tr></thead>
+          <tbody>
+            <tr><td>Plan rain bars</td><td>Blue #2E74B5</td></tr>
+            <tr><td>Actual rain bars</td><td>Amber #ED7D31</td></tr>
+            <tr><td>Plan elevation line</td><td>Red #C00000, markers</td></tr>
+            <tr><td>Actual elevation line</td><td>Yellow #FFC000, markers</td></tr>
+            <tr><td>What-if elevation</td><td>Teal #1D9E75, dashed</td></tr>
+            <tr><td>Pump chart border</td><td>Purple #7030A0, 1.8px</td></tr>
+            <tr><td>Background</td><td>White, no spines</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="slide-footer">
+    <span>SUMPLEX · Product Requirements Document</span>
+    <span class="pg">9</span>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<!-- SLIDE 10 — DESIGN SYSTEM                                       -->
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<div class="slide">
+  <div class="slide-header">
+    <div>
+      <div class="tag">Section 6</div>
+      <h2>Design System</h2>
+      <div class="sub">Color palette · typography · component specifications</div>
+    </div>
+    <div class="tag">SUMPLEX PRD · 2026</div>
+  </div>
+  <div class="accent-line"></div>
+  <div class="slide-body">
+    <div class="cols-3">
+      <!-- Colors -->
+      <div>
+        <div class="section-label">Color Palette</div>
+        <div class="swatch"><div class="dot" style="background:#1A2B4A;"></div><div><div class="sn">Navy (Primary)</div><div class="sh">#1A2B4A</div></div></div>
+        <div class="swatch"><div class="dot" style="background:#00BDB0;"></div><div><div class="sn">Teal (Accent)</div><div class="sh">#00BDB0</div></div></div>
+        <div class="swatch"><div class="dot" style="background:#4A7FB5;"></div><div><div class="sn">Slate (Secondary)</div><div class="sh">#4A7FB5</div></div></div>
+        <div class="swatch"><div class="dot" style="background:#F5F7FA;border:1px solid #ddd;"></div><div><div class="sn">Panel BG</div><div class="sh">#F5F7FA</div></div></div>
+        <div class="swatch"><div class="dot" style="background:#C00000;"></div><div><div class="sn">Danger / New Session</div><div class="sh">#C00000</div></div></div>
+        <div class="swatch"><div class="dot" style="background:#E6F7F5;border:1px solid #9FE1CB;"></div><div><div class="sn">Chip Background</div><div class="sh">#E6F7F5</div></div></div>
+        <div class="swatch"><div class="dot" style="background:#D1D9E6;border:1px solid #ddd;"></div><div><div class="sn">Separator</div><div class="sh">#D1D9E6</div></div></div>
+
+        <div class="section-label" style="margin-top:12px;">Appearance Mode</div>
+        <ul class="blist"><li>Light mode enforced globally (<code>ctk.set_appearance_mode("Light")</code>)</li></ul>
+      </div>
+
+      <!-- Typography + Layout -->
+      <div>
+        <div class="section-label">Typography</div>
+        <table class="bcg-table" style="margin-bottom:10px;">
+          <thead><tr><th>Element</th><th>Font</th><th>Size</th><th>Weight</th></tr></thead>
+          <tbody>
+            <tr><td>Topbar app name</td><td>Segoe UI</td><td>22pt</td><td>Bold</td></tr>
+            <tr><td>Topbar subtitle</td><td>Segoe UI</td><td>9pt</td><td>Regular</td></tr>
+            <tr><td>Tab labels</td><td>Segoe UI</td><td>26pt</td><td>Regular/Bold active</td></tr>
+            <tr><td>Card titles</td><td>CTkFont</td><td>10pt</td><td>Bold, uppercase</td></tr>
+            <tr><td>Body / entries</td><td>Segoe UI</td><td>11–12pt</td><td>Regular</td></tr>
+            <tr><td>Chip text</td><td>CTkFont</td><td>11pt</td><td>Regular</td></tr>
+          </tbody>
+        </table>
+        <div class="section-label">Layout — Tab 2 Split</div>
+        <ul class="blist">
+          <li><strong>Left panel</strong>: 520px fixed width · #F5F7FA bg · scrollable · 1px #D1D9E6 right separator</li>
+          <li><strong>Right panel</strong>: weight=1 (fills remaining) · white bg</li>
+        </ul>
+      </div>
+
+      <!-- Components -->
+      <div>
+        <div class="section-label">Component Specifications</div>
+        <div class="feat-card" style="margin-bottom:8px;">
+          <div class="fc-head"><div class="icon">T</div>IEA-Style Tab Bar</div>
+          <div class="fc-body">
+            <ul class="blist">
+              <li>Navy topbar 96px height</li>
+              <li>Tab: <code>tk.Label</code> with hover + active states</li>
+              <li>Active: white text, bold, 2px teal underline bar</li>
+              <li>Inactive: #8FA8C8 text, no underline</li>
+              <li>CTkTabview built-in pill bar hidden</li>
+            </ul>
+          </div>
+        </div>
+        <div class="feat-card" style="margin-bottom:8px;">
+          <div class="fc-head"><div class="icon">C</div>Pump Chip</div>
+          <div class="fc-body">
+            <ul class="blist">
+              <li>CTkFrame · #E6F7F5 bg · border #9FE1CB</li>
+              <li>Pump ID label (clickable → edit dialog)</li>
+              <li>× label (right, clickable → confirm delete)</li>
+            </ul>
+          </div>
+        </div>
+        <div class="feat-card">
+          <div class="fc-head"><div class="icon">K</div>Card Component</div>
+          <div class="fc-body">
+            <ul class="blist">
+              <li>CTkFrame · white · corner_radius=8</li>
+              <li>border_width=1 · border_color gray85</li>
+              <li>Title: 10pt bold uppercase navy label</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-footer">
+    <span>SUMPLEX · Product Requirements Document</span>
+    <span class="pg">10</span>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<!-- SLIDE 11 — CURRENT ARCHITECTURE                                -->
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<div class="slide">
+  <div class="slide-header">
+    <div>
+      <div class="tag">Section 6</div>
+      <h2>Current Architecture — Desktop Application</h2>
+      <div class="sub">Single-file Python app · CustomTkinter UI · all logic in app.py</div>
+    </div>
+    <div class="tag">SUMPLEX PRD · 2026</div>
+  </div>
+  <div class="accent-line"></div>
+  <div class="slide-body">
+    <div class="cols-2">
+      <div>
+        <div class="section-label">Technology Stack</div>
+        <table class="bcg-table" style="margin-bottom:10px;">
+          <thead><tr><th>Layer</th><th>Technology</th><th>Purpose</th></tr></thead>
+          <tbody>
+            <tr><td>UI Framework</td><td>CustomTkinter (CTk)</td><td>Modern-looking widgets on top of tkinter</td></tr>
+            <tr><td>Charts</td><td>Matplotlib (Agg backend)</td><td>BCG-style PNG charts for PPTX</td></tr>
+            <tr><td>Excel I/O</td><td>openpyxl · pandas</td><td>Read monitoring data, export XLSX</td></tr>
+            <tr><td>DXF parsing</td><td>ezdxf</td><td>Extract pipeline geometry from .dxf</td></tr>
+            <tr><td>Report output</td><td>python-pptx</td><td>Generate .pptx with charts embedded</td></tr>
+            <tr><td>GeoTIFF basemap</td><td>Pillow + rasterio</td><td>DXF preview basemap overlay</td></tr>
+            <tr><td>Packaging</td><td>Single app.py</td><td>All classes in one file (~6000 lines)</td></tr>
+          </tbody>
+        </table>
+        <div class="section-label">Key Classes</div>
+        <ul class="blist">
+          <li><strong>App</strong> — main CTk window, topbar, tab routing, new session</li>
+          <li><strong>HeadLossTab</strong> — Tab 1 UI + Darcy-Weisbach engine</li>
+          <li><strong>PumpSimulationTab</strong> — Tab 2 UI + simulation engine</li>
+          <li><strong>ReportTab</strong> — Tab 3 UI + xlsx parsing + PPTX generation</li>
+          <li><strong>_PumpDialog</strong> — pump specs modal with autocomplete</li>
+          <li><strong>_SummaryCanvas</strong> — custom canvas multi-header table</li>
+          <li><strong>Controller</strong> — head loss calculation logic</li>
+        </ul>
+      </div>
+      <div>
+        <div class="section-label">Data Flow</div>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <div class="arch-box highlight">
+            <div class="ab-label">User Input</div>
+            <div class="ab-title">DXF · xlsx · CSV · manual fields</div>
+            <div class="ab-stack">File dialogs · CTkEntry · Treeview</div>
+          </div>
+          <div class="arch-arrow">↓</div>
+          <div class="arch-box">
+            <div class="ab-label">Processing Layer</div>
+            <div class="ab-title">Python Simulation Engine</div>
+            <div class="ab-stack">Darcy-Weisbach · Daily volume loop · Polynomial inversion</div>
+          </div>
+          <div class="arch-arrow">↓</div>
+          <div class="arch-box">
+            <div class="ab-label">Output Layer</div>
+            <div class="ab-title">Results Display + Export</div>
+            <div class="ab-stack">Canvas table · Detail treeview · XLSX · PPTX · CSV</div>
+          </div>
+        </div>
+        <div class="section-label" style="margin-top:10px;">Session Model</div>
+        <ul class="blist">
+          <li>All state held in-memory — no database, no file save</li>
+          <li>"New Session" button wipes all state and resets UI</li>
+          <li>Per-tab reset methods called by App._new_session()</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="slide-footer">
+    <span>SUMPLEX · Product Requirements Document</span>
+    <span class="pg">11</span>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<!-- SLIDE 12 — WEB ARCHITECTURE                                    -->
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<div class="slide">
+  <div class="slide-header">
+    <div>
+      <div class="tag">Section 7</div>
+      <h2>Future Web Architecture</h2>
+      <div class="sub">FastAPI backend · Vanilla HTML/JS frontend · no build toolchain</div>
+    </div>
+    <div class="tag">SUMPLEX PRD · 2026</div>
+  </div>
+  <div class="accent-line"></div>
+  <div class="slide-body">
+    <div class="cols-2">
+      <div>
+        <div class="section-label">Target Architecture</div>
+        <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:12px;">
+          <div class="arch-box highlight">
+            <div class="ab-label">Frontend</div>
+            <div class="ab-title">Vanilla HTML / CSS / JS</div>
+            <div class="ab-stack">Single-page app · Fetch API · No npm · No build step<br>Exact SUMPLEX design system preserved</div>
+          </div>
+          <div class="arch-arrow">↕ REST (JSON)</div>
+          <div class="arch-box">
+            <div class="ab-label">Backend</div>
+            <div class="ab-title">FastAPI (Python)</div>
+            <div class="ab-stack">Same simulation engine as desktop · Reuses all existing Python logic<br>Endpoints: /simulate · /headloss · /report</div>
+          </div>
+          <div class="arch-arrow">↕ File upload / download</div>
+          <div class="arch-box">
+            <div class="ab-label">File I/O</div>
+            <div class="ab-title">Browser File API + Server Processing</div>
+            <div class="ab-stack">xlsx upload via FormData · DXF upload · PPTX/XLSX download as blob</div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="section-label">API Endpoint Design</div>
+        <table class="bcg-table" style="margin-bottom:10px;">
+          <thead><tr><th>Endpoint</th><th>Method</th><th>Description</th></tr></thead>
+          <tbody>
+            <tr><td><code>/api/headloss/calculate</code></td><td>POST</td><td>Run Darcy-Weisbach given Q, D, ε, DXF segments</td></tr>
+            <tr><td><code>/api/dxf/parse</code></td><td>POST</td><td>Upload DXF, return pipeline list + geometry</td></tr>
+            <tr><td><code>/api/simulation/run</code></td><td>POST</td><td>Run multi-sump multi-scenario simulation</td></tr>
+            <tr><td><code>/api/schedule/parse</code></td><td>POST</td><td>Upload maintenance xlsx, return pump ID list</td></tr>
+            <tr><td><code>/api/report/generate</code></td><td>POST</td><td>Upload monitoring data, return PPTX blob</td></tr>
+            <tr><td><code>/api/weather/parse</code></td><td>POST</td><td>Upload weather CSV/xlsx, return scenario data</td></tr>
+          </tbody>
+        </table>
+        <div class="section-label">Key Design Decisions</div>
+        <ul class="blist">
+          <li><strong>Vanilla JS</strong> — preserves the exact widget design already built; no React overhead</li>
+          <li><strong>Stateless backend</strong> — each API call self-contained; session state lives in browser JS</li>
+          <li><strong>File streaming</strong> — PPTX/XLSX returned as binary response, downloaded via JS blob URL</li>
+          <li><strong>Local-first</strong> — FastAPI runs on localhost; mine site team accesses via browser on same machine or LAN</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="slide-footer">
+    <span>SUMPLEX · Product Requirements Document</span>
+    <span class="pg">12</span>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<!-- SLIDE 13 — ROADMAP                                             -->
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<div class="slide">
+  <div class="slide-header">
+    <div>
+      <div class="tag">Section 7</div>
+      <h2>Product Roadmap</h2>
+      <div class="sub">Desktop → Web migration phased by feature risk and complexity</div>
+    </div>
+    <div class="tag">SUMPLEX PRD · 2026</div>
+  </div>
+  <div class="accent-line"></div>
+  <div class="slide-body">
+    <div class="key-message">Desktop app remains the production tool during web migration. Phases run sequentially — each phase ships a working product increment.</div>
+    <div class="roadmap" style="margin-top:10px;">
+      <div class="rm-phase">
+        <div class="ph-label">Phase 0 · Now</div>
+        <div class="ph-title">Desktop Stabilisation</div>
+        <ul class="blist">
+          <li>All 3 tabs fully functional</li>
+          <li>New Session complete reset</li>
+          <li>All filedialog parent fixes</li>
+          <li>Logo + header design finalised</li>
+          <li>Autocomplete pump entry</li>
+          <li>Export XLSX working</li>
+        </ul>
+      </div>
+      <div class="rm-phase">
+        <div class="ph-label">Phase 1</div>
+        <div class="ph-title">Backend Extraction</div>
+        <ul class="blist">
+          <li>Extract simulation engine to <code>engine/</code> module</li>
+          <li>Extract head loss to <code>headloss/</code> module</li>
+          <li>Wrap with FastAPI</li>
+          <li>Write endpoint tests</li>
+          <li>Desktop app calls local API (proves contract)</li>
+        </ul>
+      </div>
+      <div class="rm-phase">
+        <div class="ph-label">Phase 2</div>
+        <div class="ph-title">Web Frontend (Tab 2)</div>
+        <ul class="blist">
+          <li>Build Tab 2 in HTML/JS matching current widget design</li>
+          <li>Chip UI · autocomplete · canvas table</li>
+          <li>File upload for xlsx / schedule</li>
+          <li>Simulation results via fetch()</li>
+          <li>XLSX export via blob download</li>
+        </ul>
+      </div>
+      <div class="rm-phase">
+        <div class="ph-label">Phase 3</div>
+        <div class="ph-title">Full Web App</div>
+        <ul class="blist">
+          <li>Tab 1 Head Loss in web</li>
+          <li>Tab 3 Report in web</li>
+          <li>DXF preview (Canvas 2D API)</li>
+          <li>PPTX download</li>
+          <li>LAN deployment for mine site team</li>
+          <li>Desktop app deprecated</li>
+        </ul>
+      </div>
+    </div>
+    <div class="section-label" style="margin-top:14px;">Feature Complexity Matrix</div>
+    <table class="bcg-table">
+      <thead><tr><th>Feature</th><th>Desktop Status</th><th>Web Complexity</th><th>Blocker?</th></tr></thead>
+      <tbody>
+        <tr><td>Sump + pump data entry</td><td class="teal">✓ Done</td><td>Low — HTML form + fetch</td><td>No</td></tr>
+        <tr><td>Weather scenario import</td><td class="teal">✓ Done</td><td>Low — SheetJS xlsx parse</td><td>No</td></tr>
+        <tr><td>Simulation engine</td><td class="teal">✓ Done</td><td>Low — already Python, stays Python</td><td>No</td></tr>
+        <tr><td>Summary canvas table</td><td class="teal">✓ Done</td><td>Medium — port to Canvas 2D API</td><td>No</td></tr>
+        <tr><td>DXF parsing + preview</td><td class="teal">✓ Done</td><td>Medium — ezdxf stays on backend</td><td>No</td></tr>
+        <tr><td>PPTX report generation</td><td class="teal">✓ Done</td><td>Low — python-pptx stays on backend, stream to browser</td><td>No</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="slide-footer">
+    <span>SUMPLEX · Product Requirements Document</span>
+    <span class="pg">13</span>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<!-- SLIDE 14 — APPENDIX                                            -->
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<div class="slide">
+  <div class="slide-header">
+    <div>
+      <div class="tag">Appendix</div>
+      <h2>Key Formulas & Data Structures</h2>
+    </div>
+    <div class="tag">SUMPLEX PRD · 2026</div>
+  </div>
+  <div class="accent-line"></div>
+  <div class="slide-body">
+    <div class="cols-2">
+      <div>
+        <div class="section-label">Simulation — Daily Volume Loop</div>
+        <div class="feat-card" style="margin-bottom:8px;">
+          <div class="fc-head"><div class="icon">V</div>Volume Update (per day, per sump)</div>
+          <div class="fc-body" style="font-size:11px;line-height:1.7;">
+            <code>rainfall_mm = rain_hours × intensity_mm_per_hr</code><br>
+            <code>water_in = rainfall_mm × catchment_ha × 10</code><br>
+            <code>mud_in = water_in × 0.05</code><br>
+            <code>pump_out_water = Σ (ewh × debit) per pump</code><br>
+            <code>remain_water = prev_water + water_in − pump_out_water</code><br>
+            <code>remain_mud = prev_mud + mud_in − pump_out_mud</code><br>
+            <code>elev = polynomial_inverse(remain_water + remain_mud)</code><br>
+            <code>kandas_air = first day remain_water ≤ 0</code><br>
+            <code>kandas_lumpur = first day remain_mud ≤ 0</code>
+          </div>
+        </div>
+        <div class="section-label">Head Loss Formulas</div>
+        <div class="feat-card">
+          <div class="fc-head"><div class="icon">h</div>Darcy-Weisbach System</div>
+          <div class="fc-body" style="font-size:11px;line-height:1.8;">
+            <code>Re = V × D / ν</code><br>
+            <code>1/√f = −2·log(ε/(3.7D) + 2.51/(Re·√f))</code>  <small>(Colebrook-White)</small><br>
+            <code>h_f = f × (L/D) × (V²/2g)</code>  <small>(friction loss)</small><br>
+            <code>h_m = K90 × (V²/2g)</code>  <small>(minor loss per elbow)</small><br>
+            <code>h_total = Σ(h_f + h_m) all segments</code>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="section-label">Core Data Structures</div>
+        <table class="bcg-table" style="margin-bottom:8px;">
+          <thead><tr><th>Dataclass</th><th>Key Fields</th></tr></thead>
+          <tbody>
+            <tr><td><strong>SumpConfig</strong></td><td>name, catchment_ha, top_mud_m, bottom_mud_m, final_elv_m, polynomial coefficients</td></tr>
+            <tr><td><strong>PumpConfig</strong></td><td>pump_id, sump_name, plan_hrs_day, plan_debit_m3h, pump_type, is_transfer, transfer_to, active_start, active_end</td></tr>
+            <tr><td><strong>WeatherDay</strong></td><td>date, rain_hours, intensity_mm, rainfall_mm (derived)</td></tr>
+            <tr><td><strong>SimDay</strong></td><td>date, water_in, mud_in, pump_out, remain_water, remain_mud, elevation, kandas, kandas_lumpur</td></tr>
+          </tbody>
+        </table>
+        <div class="section-label">File Format Reference</div>
+        <table class="bcg-table">
+          <thead><tr><th>File Type</th><th>Library</th><th>Key Operation</th></tr></thead>
+          <tbody>
+            <tr><td>.dxf</td><td>ezdxf</td><td>msp.query("LWPOLYLINE LINE") → segment lengths</td></tr>
+            <tr><td>.xlsx schedule</td><td>openpyxl</td><td>Scan row 2 for pump IDs (every 9 cols)</td></tr>
+            <tr><td>.xlsx monitoring</td><td>pandas</td><td>Pivot by date × pump for EWH / debit actuals</td></tr>
+            <tr><td>.csv weather</td><td>pandas</td><td>Date · rain_hours · intensity columns</td></tr>
+            <tr><td>.pptx output</td><td>python-pptx</td><td>Add slide per sump + per pump, embed matplotlib PNG</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="slide-footer">
+    <span>SUMPLEX · Product Requirements Document</span>
+    <span class="pg">14</span>
+  </div>
+</div>
+
+</body>
+</html>

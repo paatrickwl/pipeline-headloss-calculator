@@ -1,0 +1,62 @@
+DXF Pipeline Head Loss Calculator — Windows build instructions
+================================================================
+
+These steps must be run on Windows (the target OS). PyInstaller does not
+cross-compile — building on Linux/macOS produces a Linux/macOS binary, not a
+Windows .exe. See HANDOFF.md §14.
+
+1. Create and activate a virtual environment
+----------------------------------------------
+    python -m venv venv
+    venv\Scripts\activate
+
+2. Install pinned dependencies
+----------------------------------------------
+    pip install -r requirements.txt
+
+   If pandas==3.0.2 / numpy==2.4.4 are not yet resolvable on your machine's
+   index, see the note at the top of requirements.txt — fall back to the
+   nearest available versions (2.3.3 / 2.2.6 were what this v1.0 build was
+   actually tested against) and record the substitution; don't let pip pick
+   silently.
+
+3. Run from source first
+----------------------------------------------
+    python main.py
+
+   Click through the full flow once: Load DXF -> select a pipeline ->
+   Calculate (metric) -> switch to imperial -> Calculate again -> Export
+   CSV. This is the one verification step that cannot be done headlessly
+   (HANDOFF.md §0/§16) — confirm the window actually renders correctly
+   before you package it.
+
+4. Run the test suite
+----------------------------------------------
+    python -m tests.test_parser
+    python -m tests.test_physics
+    python -m tests.test_controller
+
+   All three must be green before you build a release.
+
+5. Build the .exe
+----------------------------------------------
+    pyinstaller DXFHeadLossCalculator.spec
+
+   Output: dist\DXFHeadLossCalculator.exe
+
+   Notes:
+   - The spec's collect_all("customtkinter") is required — omitting it is
+     the classic cause of a blank or crashing window once packaged.
+   - collect_submodules("ezdxf") pulls ezdxf's dynamically imported entity
+     modules; without it, parsing certain DXF entity types can fail only in
+     the packaged build (works fine from source, breaks in the .exe).
+   - console=False means no terminal window appears. The first launch of a
+     --onefile build is a bit slower (self-extracts to a temp folder) —
+     that's expected, not a bug.
+
+6. Smoke-test the packaged .exe
+----------------------------------------------
+   Run dist\DXFHeadLossCalculator.exe directly (not via `python`) on a clean
+   Windows machine if possible, and repeat the click-through from step 3.
+   Packaging bugs (missing assets, missing hidden imports) only show up in
+   the .exe, never when running from source.
